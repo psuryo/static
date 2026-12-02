@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesi 12 · Proyek — Perancangan · Panduan Airtable — D3 Administrasi Perkantoran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#e7dcc0;--paper-light:#faf5e6;--paper-dark:#ddcda3;--ink:#23283a;--ink-soft:#545b73;--stamp:#a8382c;--ledger:#3d5f4c;--tab:#8a5a34;--line:rgba(35,40,58,.18);--shadow:rgba(35,25,10,.25);}
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:radial-gradient(1200px 800px at 15% -10%,#f1e6c8 0%,transparent 60%),var(--paper);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  a{color:var(--stamp);}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 20px 90px;}
+  nav.tabs{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;background:var(--paper);padding-top:14px;border-bottom:3px solid var(--ink);}
+  nav.tabs a{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.04em;text-decoration:none;color:var(--paper-light);background:var(--tab);padding:8px 14px 9px;margin-right:4px;border-radius:6px 6px 0 0;border:1px solid var(--ink);border-bottom:none;white-space:nowrap;transform:translateY(3px);transition:.15s;}
+  nav.tabs a:hover,nav.tabs a.active{background:var(--stamp);transform:translateY(0);}
+  nav.tabs .back{background:var(--ledger);margin-right:auto;}
+  .catalog-card{position:relative;background:var(--paper-light);border:1px solid var(--line);box-shadow:8px 8px 0 var(--shadow);padding:34px 34px 30px 60px;margin:34px 0 44px;}
+  .catalog-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:34px;background-image:radial-gradient(circle at 17px 28px,var(--paper) 6px,transparent 6.5px);background-repeat:repeat-y;background-size:34px 54px;border-right:1px dashed var(--line);}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0;}
+  h1.title{font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(1.6rem,4vw,2.5rem);margin:.25em 0 .4em;}
+  .lede{color:var(--ink-soft);max-width:62ch;margin:0 0 18px;}
+  .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 24px;font-family:'IBM Plex Mono',monospace;font-size:.82rem;border-top:1px dashed var(--line);padding-top:14px;margin:0;}
+  .meta-grid dt{color:var(--ink-soft);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;}
+  .meta-grid dd{margin:2px 0 0;font-weight:600;}
+  .stamp{position:absolute;top:22px;right:26px;font-family:'Special Elite',monospace;color:var(--stamp);border:3px solid var(--stamp);border-radius:8px;padding:8px 14px;font-size:1.05rem;letter-spacing:.06em;transform:rotate(6deg);opacity:.88;mix-blend-mode:multiply;}
+  .stamp small{display:block;font-size:.55rem;letter-spacing:.18em;margin-top:2px;}
+  section{margin:56px 0;scroll-margin-top:70px;}
+  .section-label{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;}
+  .section-num{font-family:'Special Elite',monospace;font-size:2.1rem;-webkit-text-stroke:1.5px var(--ink);color:transparent;line-height:1;}
+  h2{font-family:'Special Elite',monospace;font-weight:400;font-size:1.4rem;margin:0;}
+  h2 .sub{display:block;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--ink-soft);letter-spacing:.05em;margin-top:3px;}
+  p{max-width:68ch;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.82rem;background:var(--paper-dark);padding:1px 6px;border-radius:3px;}
+  .ledger{width:100%;border-collapse:collapse;background:var(--paper-light);border:1px solid var(--ink);font-size:.9rem;}
+  .ledger caption{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;}
+  .ledger th,.ledger td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  .ledger thead th{background:var(--ledger);color:var(--paper-light);font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;}
+  .ledger tbody tr:nth-child(even){background:rgba(61,95,76,.06);}
+  .ledger tfoot td{font-weight:700;background:var(--paper-dark);}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  .memo{background:var(--paper-light);border-left:4px solid var(--stamp);padding:22px 24px;box-shadow:6px 6px 0 var(--shadow);margin:18px 0;}
+  .memo h3{font-family:'Special Elite',monospace;font-weight:400;font-size:1.1rem;margin:0 0 4px;}
+  .memo .pts{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--paper-light);background:var(--tab);padding:2px 8px;border-radius:3px;margin-left:8px;letter-spacing:.05em;vertical-align:middle;}
+  .memo p{margin:6px 0;}
+  ol.steps{list-style:none;margin:10px 0 0;padding:0;counter-reset:step;}
+  ol.steps li{counter-increment:step;display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);}
+  ol.steps li:last-child{border-bottom:none;}
+  ol.steps li::before{content:counter(step,decimal-leading-zero);font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.78rem;color:var(--paper-light);background:var(--ledger);min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  ol.steps small{color:var(--ink-soft);display:block;}
+  ul.plain{margin:8px 0;padding-left:20px;}
+  ul.plain li{margin:4px 0;}
+  .callout{border:1px dashed var(--stamp);background:rgba(168,56,44,.06);padding:14px 18px;font-size:.9rem;margin:16px 0;}
+  .callout b{color:var(--stamp);}
+  .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0;}
+  .compare > div{background:var(--paper-light);border:1px solid var(--ink);padding:16px 18px;font-size:.9rem;}
+  .compare h4{font-family:'Special Elite',monospace;font-weight:400;font-size:1rem;margin:0 0 6px;}
+  .compare .bad{border-top:4px solid var(--stamp);}
+  .compare .good{border-top:4px solid var(--ledger);}
+  figure.erd{margin:18px 0;background:var(--paper-light);border:1px solid var(--ink);padding:18px 14px 12px;box-shadow:6px 6px 0 var(--shadow);overflow-x:auto;}
+  figure.erd svg{display:block;min-width:620px;width:100%;height:auto;}
+  figure.erd figcaption{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--ink-soft);margin-top:10px;}
+  .task-order{background:repeating-linear-gradient(var(--paper-light),var(--paper-light) 27px,var(--line) 28px);border:1px solid var(--ink);padding:24px 26px 26px;box-shadow:8px 8px 0 var(--shadow);}
+  .task-order h3{font-family:'Special Elite',monospace;font-weight:400;margin:0 0 12px;font-size:1.15rem;}
+  .checkitem{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer;}
+  .checkitem input{margin-top:4px;width:16px;height:16px;accent-color:var(--stamp);cursor:pointer;flex-shrink:0;}
+  .checkitem.done span{color:var(--ink-soft);text-decoration:line-through;}
+  .deadline{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--stamp);border-top:1px dashed var(--line);padding-top:12px;}
+  .pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;}
+  .pager a,.pager span{font-family:'IBM Plex Mono',monospace;font-size:.78rem;text-decoration:none;padding:10px 16px;border:1px solid var(--ink);background:var(--paper-light);color:var(--ink);box-shadow:4px 4px 0 var(--shadow);}
+  .pager a:hover{background:var(--ledger);color:var(--paper-light);}
+  .pager span{color:var(--ink-soft);box-shadow:none;background:repeating-linear-gradient(135deg,var(--paper-light) 0 10px,var(--paper-dark) 10px 12px);}
+  footer{margin-top:40px;padding-top:24px;border-top:3px double var(--ink);font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  @media(max-width:640px){.catalog-card{padding:26px 20px 24px 46px;}.catalog-card::before{width:22px;}.stamp{position:static;margin-top:16px;display:inline-block;transform:rotate(-2deg);}}
+  @media print{nav.tabs{position:static;}.catalog-card,.memo,.task-order,figure.erd{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabs">
+    <a href="index.html" class="back">← Indeks</a>
+    <a href="#tujuan">Tujuan</a>
+    <a href="#alur">Alur Sesi</a>
+    <a href="#dokumen">Dokumen Rancangan</a>
+    <a href="#contoh">Contoh</a>
+    <a href="#syarat">Syarat Teknis</a>
+    <a href="#presentasi">Presentasi</a>
+    <a href="#setoran">Setoran</a>
+  </nav>
+
+  <header class="catalog-card">
+    <div class="stamp">SESI 12<small>proyek · perancangan</small></div>
+    <p class="eyebrow">Kartu Panduan — Fase IV Kolaborasi &amp; Proyek Akhir</p>
+    <h1 class="title">Proyek — Perancangan</h1>
+    <p class="lede">Memilih topik dan merancang struktur base proyek di atas kertas sebelum membangunnya di Airtable pada Sesi 13. Rancangan yang jelas membuat implementasi jauh lebih cepat.</p>
+    <dl class="meta-grid">
+      <div><dt>Sesi</dt><dd>12 dari 14</dd></div>
+      <div><dt>Sifat</dt><dd>Individu, topik berbeda</dd></div>
+      <div><dt>Luaran</dt><dd>Dokumen rancangan 1 halaman</dd></div>
+      <div><dt>Dikumpulkan</dt><dd>Di akhir sesi</dd></div>
+    </dl>
+  </header>
+
+  <section id="tujuan">
+    <div class="section-label"><span class="section-num">01</span><h2>Tujuan Sesi<span class="sub">Setelah sesi ini Anda dapat</span></h2></div>
+    <ul class="plain">
+      <li>Menguraikan masalah administrasi pada topik Anda dengan jelas, termasuk siapa penggunanya.</li>
+      <li>Menyusun daftar table beserta field dan tipe field yang tepat (Sesi 01–02).</li>
+      <li>Menggambar relasi antar table dalam ERD sederhana, setara konsep foreign key pada Access dan Neon (Sesi 05).</li>
+      <li>Merencanakan Lookup, Rollup, Formula, Automation, dan Dashboard sebelum membangunnya (Sesi 06–10).</li>
+      <li>Mempresentasikan rancangan selama 3 menit dan memperbaikinya dari masukan.</li>
+    </ul>
+    <div class="callout"><b>Rujukan utama:</b> ketentuan lengkap, pembagian topik hasil undian, syarat teknis, dan rubrik ada di halaman <a href="proyek-akhir.html">Proyek Akhir: Soal dan Topik</a>. Baca halaman itu lebih dulu bila belum.</div>
+  </section>
+
+  <section id="alur">
+    <div class="section-label"><span class="section-num">02</span><h2>Alur Sesi<span class="sub">Tiga kegiatan berurutan</span></h2></div>
+    <div class="memo">
+      <h3>Kegiatan Sesi 12</h3>
+      <ol class="steps">
+        <li><div><b>Undian topik dan konsultasi singkat dengan dosen.</b><small>Topik tidak boleh bertukar tanpa persetujuan dosen. Data boleh fiktif, tetapi harus masuk akal dan dibuat sendiri.</small></div></li>
+        <li><div><b>Tulis dokumen rancangan 1 halaman.</b><small>Isinya: uraian masalah, pengguna dan perannya, daftar table beserta field, ERD sederhana, serta rencana Lookup, Rollup, Formula, Automation, dan Dashboard. Strukturnya ada di bagian 03.</small></div></li>
+        <li><div><b>Presentasi rancangan 3 menit dan perbaikan dari masukan.</b><small>Catat masukan langsung pada dokumen, lalu revisi sebelum dikumpulkan.</small></div></li>
+      </ol>
+      <p><b>Luaran:</b> dokumen rancangan, dikumpulkan di akhir sesi.</p>
+    </div>
+    <p>Struktur table, rollup, dan formula pada daftar topik hanyalah <b>usulan awal</b>. Anda boleh menambah atau mengubahnya, selama syarat teknis minimal (bagian 05) terpenuhi.</p>
+  </section>
+
+  <section id="dokumen">
+    <div class="section-label"><span class="section-num">03</span><h2>Dokumen Rancangan 1 Halaman<span class="sub">Lima bagian wajib</span></h2></div>
+    <p>Satu halaman cukup. Tulis ringkas dan gunakan tabel atau poin agar mudah dibaca dosen dan teman penguji.</p>
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Kerangka dokumen rancangan</caption>
+      <thead><tr><th style="width:42px;">No</th><th style="width:190px;">Bagian</th><th>Isi yang harus ada</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Uraian masalah</td><td>Cara kerja sekarang (buku, Excel, grup percakapan), masalah yang timbul, dan tujuan sistem. Cukup 3–5 kalimat.</td></tr>
+        <tr><td>2</td><td>Pengguna dan peran</td><td>Siapa yang mengisi data (Editor/Staf) dan siapa yang hanya melihat laporan (Read-only/Pimpinan), beserta tugas masing-masing.</td></tr>
+        <tr><td>3</td><td>Daftar table dan field</td><td>Tiap table memuat nama field, tipe field, dan keterangan singkat. Tandai field utama (primary field).</td></tr>
+        <tr><td>4</td><td>ERD sederhana</td><td>Kotak table dengan garis relasi, lengkap dengan jenis relasi (satu ke banyak) dan nama field penghubungnya.</td></tr>
+        <tr><td>5</td><td>Rencana fitur</td><td>Lookup, Rollup, Formula, Automation, dan Dashboard: nama field atau komponen, sumbernya, dan fungsinya.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Format tabel field (gunakan untuk bagian 3)</caption>
+      <thead><tr><th>Table</th><th>Nama Field</th><th>Tipe Field</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>…</td><td>…</td><td>Single line text, Number, Date, Single select, Linked record, dan seterusnya</td><td>Fungsi field, contoh isi, atau pilihan yang tersedia</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout"><b>Ingat konsep relasi:</b> field Linked Record membuat relasi dua arah, jadi cukup dibuat dari satu sisi dan sisi lawannya muncul otomatis. Pada ERD, tuliskan relasinya sebagai satu ke banyak (misalnya satu anggota memiliki banyak peminjaman) agar struktur datanya logis.</div>
+  </section>
+
+  <section id="contoh">
+    <div class="section-label"><span class="section-num">04</span><h2>Contoh Rancangan<span class="sub">Topik ilustrasi: peminjaman buku perpustakaan kantor</span></h2></div>
+    <p>Contoh ini sengaja memakai topik di luar sembilan topik proyek. Pakai sebagai gambaran bentuk dan tingkat kerincian, bukan untuk disalin.</p>
+
+    <div class="memo">
+      <h3>Bagian 1–2 · Masalah dan pengguna</h3>
+      <p><b>Masalah:</b> Peminjaman buku perpustakaan kantor dicatat di buku tulis sehingga buku yang belum kembali sulit dilacak dan stok tidak jelas.</p>
+      <p><b>Pengguna:</b> Petugas perpustakaan (Editor/Staf) mengisi peminjaman dan pengembalian. Kepala bagian (Read-only/Pimpinan) hanya melihat dashboard.</p>
+    </div>
+
+    <h3 style="font-family:'Special Elite',monospace;font-weight:400;margin:28px 0 0;">Bagian 4 · ERD sederhana</h3>
+    <figure class="erd">
+      <svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ERD: Anggota satu ke banyak Peminjaman, Buku satu ke banyak Peminjaman">
+        <g font-family="IBM Plex Mono, monospace" font-size="12">
+          <!-- Anggota -->
+          <rect x="0" y="0" width="200" height="138" fill="#faf5e6" stroke="#23283a" stroke-width="1.5"/>
+          <rect x="0" y="0" width="200" height="28" fill="#3d5f4c"/>
+          <text x="12" y="19" fill="#faf5e6" font-weight="600">Anggota</text>
+          <text x="12" y="44" fill="#23283a">★ Nama Anggota</text>
+          <text x="12" y="66" fill="#23283a">Peminjaman <tspan fill="#a8382c">(link)</tspan></text>
+          <text x="12" y="88" fill="#23283a">Unit Kerja</text>
+          <text x="12" y="110" fill="#23283a">Jumlah Pinjam <tspan fill="#a8382c">(rollup)</tspan></text>
+          <!-- Peminjaman -->
+          <rect x="260" y="0" width="200" height="160" fill="#faf5e6" stroke="#23283a" stroke-width="1.5"/>
+          <rect x="260" y="0" width="200" height="28" fill="#3d5f4c"/>
+          <text x="272" y="19" fill="#faf5e6" font-weight="600">Peminjaman</text>
+          <text x="272" y="44" fill="#23283a">★ ID Pinjam</text>
+          <text x="272" y="66" fill="#23283a">Anggota <tspan fill="#a8382c">(link)</tspan></text>
+          <text x="272" y="88" fill="#23283a">Buku <tspan fill="#a8382c">(link)</tspan></text>
+          <text x="272" y="110" fill="#23283a">Tanggal Pinjam</text>
+          <text x="272" y="132" fill="#23283a">Tenggat <tspan fill="#a8382c">(formula)</tspan></text>
+          <text x="272" y="154" fill="#23283a">Status <tspan fill="#a8382c">(formula)</tspan></text>
+          <!-- Buku -->
+          <rect x="520" y="0" width="200" height="160" fill="#faf5e6" stroke="#23283a" stroke-width="1.5"/>
+          <rect x="520" y="0" width="200" height="28" fill="#3d5f4c"/>
+          <text x="532" y="19" fill="#faf5e6" font-weight="600">Buku</text>
+          <text x="532" y="44" fill="#23283a">★ Judul</text>
+          <text x="532" y="66" fill="#23283a">Kategori</text>
+          <text x="532" y="88" fill="#23283a">Peminjaman <tspan fill="#a8382c">(link)</tspan></text>
+          <text x="532" y="110" fill="#23283a">Stok</text>
+          <text x="532" y="132" fill="#23283a">Total Dipinjam <tspan fill="#a8382c">(rollup)</tspan></text>
+          <text x="532" y="154" fill="#23283a">Terakhir Dipinjam <tspan fill="#a8382c">(rollup)</tspan></text>
+          <!-- relasi -->
+          <line x1="200" y1="62" x2="260" y2="62" stroke="#a8382c" stroke-width="2"/>
+          <text x="205" y="55" fill="#a8382c" font-weight="600">1</text>
+          <text x="246" y="55" fill="#a8382c" font-weight="600">N</text>
+          <line x1="460" y1="84" x2="520" y2="84" stroke="#a8382c" stroke-width="2"/>
+          <text x="466" y="77" fill="#a8382c" font-weight="600">N</text>
+          <text x="507" y="77" fill="#a8382c" font-weight="600">1</text>
+        </g>
+      </svg>
+      <figcaption>★ = primary field · (link) = Linked Record · 1 = satu, N = banyak. Satu anggota bisa meminjam banyak kali, dan satu buku bisa dipinjam banyak kali.</figcaption>
+    </figure>
+
+    <h3 style="font-family:'Special Elite',monospace;font-weight:400;margin:28px 0 0;">Bagian 5 · Rencana fitur</h3>
+    <div class="table-scroll">
+    <table class="ledger">
+      <thead><tr><th style="width:130px;">Fitur</th><th>Rencana</th></tr></thead>
+      <tbody>
+        <tr><td>Lookup</td><td><i>Unit Kerja</i> dan <i>Kategori Buku</i> pada table Peminjaman, ditarik dari Anggota dan Buku.</td></tr>
+        <tr><td>Rollup</td><td><i>Total Dipinjam</i> per buku (fungsi COUNT) dan <i>Terakhir Dipinjam</i> per buku (fungsi MAX).</td></tr>
+        <tr><td>Formula</td><td><i>Tenggat</i> = tanggal pinjam + 7 hari (tanggal); <i>Status</i> = &quot;Terlambat&quot; bila lewat tenggat dan belum kembali, selain itu &quot;Aman&quot; (IF); satu formula lagi, misalnya <i>Hari Terlambat</i>.</td></tr>
+        <tr><td>Form</td><td>Form <i>Catat Peminjaman</i> untuk petugas.</td></tr>
+        <tr><td>View</td><td>Grid (semua data), Kanban per status, Calendar per tenggat.</td></tr>
+        <tr><td>Automation</td><td>Saat peminjaman baru dibuat, kirim pemberitahuan ke petugas.</td></tr>
+        <tr><td>Dashboard</td><td>Jumlah peminjaman, daftar buku terlambat, buku paling sering dipinjam, peminjaman per kategori.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="compare">
+      <div class="bad">
+        <h4>Rancangan yang lemah</h4>
+        <p style="margin:0;">&quot;Saya akan buat table Peminjaman, Buku, dan Anggota, lalu ditambah dashboard.&quot;</p>
+        <p style="margin:6px 0 0;">Tidak ada field, tidak ada relasi, dan tidak jelas rollup atau formula apa yang akan dibuat.</p>
+      </div>
+      <div class="good">
+        <h4>Rancangan yang kuat</h4>
+        <p style="margin:0;">Setiap table punya daftar field dan tipe, relasi tergambar dengan jelas, dan setiap fitur disebut nama field, sumber, serta fungsinya.</p>
+        <p style="margin:6px 0 0;">Orang lain bisa membangunnya hanya dari dokumen itu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="syarat">
+    <div class="section-label"><span class="section-num">05</span><h2>Dari Syarat Teknis ke Rancangan<span class="sub">Pastikan semuanya sudah tertulis di dokumen</span></h2></div>
+    <p>Syarat minimal proyek berlaku untuk semua topik. Rancangan yang baik sudah menunjukkan di mana setiap syarat akan dipenuhi.</p>
+    <div class="table-scroll">
+    <table class="ledger">
+      <thead><tr><th>Komponen</th><th>Minimal</th><th>Tampak di rancangan sebagai</th></tr></thead>
+      <tbody>
+        <tr><td>Table dan data</td><td>3–4 table, masing-masing 10–15 record data uji</td><td>Daftar table dan field (bagian 3)</td></tr>
+        <tr><td>Linked Record</td><td>2 relasi antar table</td><td>Dua garis relasi pada ERD (bagian 4)</td></tr>
+        <tr><td>Lookup</td><td>2 field</td><td>Rencana fitur (bagian 5)</td></tr>
+        <tr><td>Rollup</td><td>2 field dengan fungsi agregat berbeda</td><td>Rencana fitur, tulis fungsinya (COUNT, SUM, MAX, dan sebagainya)</td></tr>
+        <tr><td>Formula</td><td>3 field, minimal 1 memakai IF dan 1 memakai tanggal</td><td>Rencana fitur, tulis logika singkatnya</td></tr>
+        <tr><td>Form</td><td>1 form input utama</td><td>Rencana fitur, sebutkan table tujuannya</td></tr>
+        <tr><td>View</td><td>3 jenis view berbeda dengan filter, sort, atau group</td><td>Rencana fitur, sebutkan jenis dan filternya</td></tr>
+        <tr><td>Automation</td><td>1 automation (trigger dan aksi)</td><td>Rencana fitur, tulis trigger dan aksinya</td></tr>
+        <tr><td>Interface/Dashboard</td><td>1 dashboard dengan minimal 4 komponen</td><td>Rencana fitur, daftar 4 komponen atau lebih</td></tr>
+        <tr><td>Permission</td><td>Dua peran: Editor/Staf dan Read-only/Pimpinan</td><td>Pengguna dan peran (bagian 2)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout"><b>Kesalahan yang sering terjadi:</b>
+      <ul class="plain" style="margin-bottom:0;">
+        <li>Hanya satu relasi atau dua table yang tidak berhubungan, padahal syaratnya dua relasi.</li>
+        <li>Dua rollup memakai fungsi yang sama. Pilih fungsi berbeda, misalnya COUNT dan SUM.</li>
+        <li>Semua data dimasukkan ke satu table besar. Pisahkan berdasarkan objek, seperti orang, barang, dan transaksi.</li>
+        <li>Tipe field asal pilih. Tanggal ditulis sebagai teks atau status ditulis bebas, padahal lebih tepat Date dan Single select.</li>
+        <li>Rencana dashboard hanya menulis &quot;grafik&quot; tanpa menyebut data apa yang ditampilkan.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="presentasi">
+    <div class="section-label"><span class="section-num">06</span><h2>Presentasi Rancangan 3 Menit<span class="sub">Singkat, jelas, terbuka untuk masukan</span></h2></div>
+    <div class="memo">
+      <h3>Susunan yang disarankan</h3>
+      <ol class="steps">
+        <li><div><b>Masalah dan pengguna</b> (sekitar 30 detik)<small>Apa yang tidak berjalan baik sekarang dan siapa yang akan memakai sistem.</small></div></li>
+        <li><div><b>Struktur dan relasi</b> (sekitar 90 detik)<small>Tunjukkan ERD, jelaskan alasan memisahkan table dan alasan memilih relasinya.</small></div></li>
+        <li><div><b>Rencana fitur</b> (sekitar 45 detik)<small>Sebutkan rollup, formula, automation, dan komponen dashboard yang paling penting.</small></div></li>
+        <li><div><b>Minta masukan</b> (sekitar 15 detik)<small>Ajukan satu pertanyaan konkret, misalnya &quot;Apakah tabel Pembayaran sebaiknya dipisah?&quot;</small></div></li>
+      </ol>
+    </div>
+    <p>Pembagian waktu di atas hanya saran. Yang penting, rancangan dapat dijelaskan dengan runtut dan Anda siap menjawab pertanyaan tentang alasan di balik pilihan Anda.</p>
+  </section>
+
+  <section id="setoran">
+    <div class="section-label"><span class="section-num">07</span><h2>Penilaian dan Setoran<span class="sub">Apa yang dinilai dan apa yang dikumpulkan</span></h2></div>
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Aspek rancangan pada rubrik proyek akhir</caption>
+      <thead><tr><th>Aspek</th><th>Kriteria</th><th style="width:80px;">Poin</th></tr></thead>
+      <tbody>
+        <tr><td>Rancangan</td><td>Masalah jelas, struktur table dan relasi logis, sesuai topik</td><td>20</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--ink-soft);">Aspek lain (struktur data, otomatisasi dan dashboard, uji coba, presentasi) dinilai pada Sesi 13–14 dan evaluasi akhir. Terlambat mengumpulkan luaran tiap sesi mengurangi nilai.</p>
+
+    <div class="task-order">
+      <h3>Checklist sebelum dikumpulkan</h3>
+      <label class="checkitem"><input type="checkbox"><span>Topik sudah ditetapkan dan sesuai hasil undian.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Uraian masalah ditulis 3–5 kalimat dan menyebut cara kerja sekarang.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Dua peran pengguna (Editor/Staf dan Read-only/Pimpinan) sudah dijelaskan.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Ada 3–4 table, masing-masing dengan daftar field, tipe field, dan primary field.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>ERD menampilkan minimal 2 relasi antar table.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Rencana 2 Lookup dan 2 Rollup dengan fungsi agregat berbeda sudah tertulis.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Rencana 3 Formula sudah tertulis, minimal 1 memakai IF dan 1 memakai tanggal.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Rencana form, 3 jenis view, 1 automation, dan dashboard dengan minimal 4 komponen sudah tertulis.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Dokumen muat dalam 1 halaman dan sudah diperbaiki berdasarkan masukan presentasi.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Nama file mengikuti format <code>NIM_Nama_Proyek_[Nama Topik]</code>.</span></label>
+      <div class="deadline">Batas pengumpulan: di akhir Sesi 12. Bawa dokumen yang sudah final ke Sesi 13 untuk dipakai sebagai acuan membangun base.</div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="airtable11.html">← Sesi 11 · Kolaborasi &amp; Permission</a>
+    <span>Sesi 13 · Proyek — Implementasi (menyusul)</span>
+  </div>
+
+  <footer>
+    <span>Sesi 12 · Proyek — Perancangan</span>
+    <span>Evaluasi akhir setelah Sesi 14</span>
+  </footer>
+
+</div>
+
+<script>
+  const links=Array.from(document.querySelectorAll('nav.tabs a[href^="#"]'));
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const setActive=()=>{let idx=0;const pos=window.scrollY+90;secs.forEach((s,i)=>{if(s&&s.offsetTop<=pos)idx=i;});links.forEach((a,i)=>a.classList.toggle('active',i===idx));};
+  document.addEventListener('scroll',setActive,{passive:true});setActive();
+  document.querySelectorAll('.checkitem input').forEach(cb=>cb.addEventListener('change',()=>cb.closest('.checkitem').classList.toggle('done',cb.checked)));
+</script>
+</body>
+</html>
