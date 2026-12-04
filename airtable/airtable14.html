@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesi 14 · Proyek — Penyempurnaan &amp; Simulasi · Panduan Airtable — D3 Administrasi Perkantoran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#e7dcc0;--paper-light:#faf5e6;--paper-dark:#ddcda3;--ink:#23283a;--ink-soft:#545b73;--stamp:#a8382c;--ledger:#3d5f4c;--tab:#8a5a34;--line:rgba(35,40,58,.18);--shadow:rgba(35,25,10,.25);}
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:radial-gradient(1200px 800px at 15% -10%,#f1e6c8 0%,transparent 60%),var(--paper);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  a{color:var(--stamp);}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 20px 90px;}
+  nav.tabs{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;background:var(--paper);padding-top:14px;border-bottom:3px solid var(--ink);}
+  nav.tabs a{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.04em;text-decoration:none;color:var(--paper-light);background:var(--tab);padding:8px 14px 9px;margin-right:4px;border-radius:6px 6px 0 0;border:1px solid var(--ink);border-bottom:none;white-space:nowrap;transform:translateY(3px);transition:.15s;}
+  nav.tabs a:hover,nav.tabs a.active{background:var(--stamp);transform:translateY(0);}
+  nav.tabs .back{background:var(--ledger);margin-right:auto;}
+  .catalog-card{position:relative;background:var(--paper-light);border:1px solid var(--line);box-shadow:8px 8px 0 var(--shadow);padding:34px 34px 30px 60px;margin:34px 0 44px;}
+  .catalog-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:34px;background-image:radial-gradient(circle at 17px 28px,var(--paper) 6px,transparent 6.5px);background-repeat:repeat-y;background-size:34px 54px;border-right:1px dashed var(--line);}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0;}
+  h1.title{font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(1.6rem,4vw,2.5rem);margin:.25em 0 .4em;}
+  .lede{color:var(--ink-soft);max-width:62ch;margin:0 0 18px;}
+  .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 24px;font-family:'IBM Plex Mono',monospace;font-size:.82rem;border-top:1px dashed var(--line);padding-top:14px;margin:0;}
+  .meta-grid dt{color:var(--ink-soft);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;}
+  .meta-grid dd{margin:2px 0 0;font-weight:600;}
+  .stamp{position:absolute;top:22px;right:26px;font-family:'Special Elite',monospace;color:var(--stamp);border:3px solid var(--stamp);border-radius:8px;padding:8px 14px;font-size:1.05rem;letter-spacing:.06em;transform:rotate(6deg);opacity:.88;mix-blend-mode:multiply;}
+  .stamp small{display:block;font-size:.55rem;letter-spacing:.18em;margin-top:2px;}
+  section{margin:56px 0;scroll-margin-top:70px;}
+  .section-label{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;}
+  .section-num{font-family:'Special Elite',monospace;font-size:2.1rem;-webkit-text-stroke:1.5px var(--ink);color:transparent;line-height:1;}
+  h2{font-family:'Special Elite',monospace;font-weight:400;font-size:1.4rem;margin:0;}
+  h2 .sub{display:block;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--ink-soft);letter-spacing:.05em;margin-top:3px;}
+  p{max-width:68ch;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.82rem;background:var(--paper-dark);padding:1px 6px;border-radius:3px;}
+  .ledger{width:100%;border-collapse:collapse;background:var(--paper-light);border:1px solid var(--ink);font-size:.9rem;}
+  .ledger caption{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;}
+  .ledger th,.ledger td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  .ledger thead th{background:var(--ledger);color:var(--paper-light);font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;}
+  .ledger tbody tr:nth-child(even){background:rgba(61,95,76,.06);}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  .memo{background:var(--paper-light);border-left:4px solid var(--stamp);padding:22px 24px;box-shadow:6px 6px 0 var(--shadow);margin:18px 0;}
+  .memo h3{font-family:'Special Elite',monospace;font-weight:400;font-size:1.1rem;margin:0 0 4px;}
+  .memo p{margin:6px 0;}
+  .memo .ref{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--paper-light);background:var(--tab);padding:2px 8px;border-radius:3px;margin-left:8px;letter-spacing:.05em;vertical-align:middle;white-space:nowrap;}
+  ol.steps{list-style:none;margin:10px 0 0;padding:0;counter-reset:step;}
+  ol.steps li{counter-increment:step;display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);}
+  ol.steps li:last-child{border-bottom:none;}
+  ol.steps li::before{content:counter(step,decimal-leading-zero);font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.78rem;color:var(--paper-light);background:var(--ledger);min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  ol.steps small{color:var(--ink-soft);display:block;}
+  ul.plain{margin:8px 0;padding-left:20px;}
+  ul.plain li{margin:4px 0;}
+  .callout{border:1px dashed var(--stamp);background:rgba(168,56,44,.06);padding:14px 18px;font-size:.9rem;margin:16px 0;}
+  .callout b{color:var(--stamp);}
+  .task-order{background:repeating-linear-gradient(var(--paper-light),var(--paper-light) 27px,var(--line) 28px);border:1px solid var(--ink);padding:24px 26px 26px;box-shadow:8px 8px 0 var(--shadow);}
+  .task-order h3{font-family:'Special Elite',monospace;font-weight:400;margin:0 0 6px;font-size:1.15rem;}
+  .task-order h4{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 4px;}
+  .checkitem{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer;}
+  .checkitem input{margin-top:4px;width:16px;height:16px;accent-color:var(--stamp);cursor:pointer;flex-shrink:0;}
+  .checkitem.done span{color:var(--ink-soft);text-decoration:line-through;}
+  .progress-row{display:flex;align-items:center;gap:14px;margin:8px 0 4px;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--ink-soft);}
+  .progress-bar{flex:1;height:10px;background:var(--paper-dark);border:1px solid var(--ink);border-radius:5px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--ledger);width:0;transition:width .2s;}
+  .deadline{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--stamp);border-top:1px dashed var(--line);padding-top:12px;}
+  .pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;}
+  .pager a{font-family:'IBM Plex Mono',monospace;font-size:.78rem;text-decoration:none;padding:10px 16px;border:1px solid var(--ink);background:var(--paper-light);color:var(--ink);box-shadow:4px 4px 0 var(--shadow);}
+  .pager a:hover{background:var(--ledger);color:var(--paper-light);}
+  footer{margin-top:40px;padding-top:24px;border-top:3px double var(--ink);font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  @media(max-width:640px){.catalog-card{padding:26px 20px 24px 46px;}.catalog-card::before{width:22px;}.stamp{position:static;margin-top:16px;display:inline-block;transform:rotate(-2deg);}}
+  @media print{nav.tabs{position:static;}.catalog-card,.memo,.task-order{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabs">
+    <a href="index.html" class="back">← Indeks</a>
+    <a href="#tujuan">Tujuan</a>
+    <a href="#alur">Alur Sesi</a>
+    <a href="#uji">Uji Silang</a>
+    <a href="#perbaikan">Perbaikan &amp; Panduan</a>
+    <a href="#presentasi">Presentasi</a>
+    <a href="#setoran">Setoran</a>
+  </nav>
+
+  <header class="catalog-card">
+    <div class="stamp">SESI 14<small>proyek · simulasi</small></div>
+    <p class="eyebrow">Kartu Panduan — Fase IV Kolaborasi &amp; Proyek Akhir</p>
+    <h1 class="title">Proyek — Penyempurnaan &amp; Simulasi</h1>
+    <p class="lede">Base diuji oleh teman, diperbaiki berdasarkan temuan, dilengkapi panduan pakai, lalu dilatih untuk dipresentasikan pada evaluasi akhir.</p>
+    <dl class="meta-grid">
+      <div><dt>Sesi</dt><dd>14 dari 14</dd></div>
+      <div><dt>Sifat</dt><dd>Individu, uji silang berantai</dd></div>
+      <div><dt>Acuan</dt><dd>Base dari Sesi 13</dd></div>
+      <div><dt>Luaran</dt><dd>Base final, panduan, lembar temuan, bahan presentasi</dd></div>
+    </dl>
+  </header>
+
+  <section id="tujuan">
+    <div class="section-label"><span class="section-num">01</span><h2>Tujuan Sesi<span class="sub">Setelah sesi ini Anda dapat</span></h2></div>
+    <ul class="plain">
+      <li>Menguji base milik teman dari sudut pandang pengguna dan menuliskan temuan secara jelas dan sopan.</li>
+      <li>Menindaklanjuti temuan penguji dengan memperbaiki base Anda.</li>
+      <li>Menulis panduan pakai 1 halaman yang dapat dipahami pengguna awam.</li>
+      <li>Menyusun dan melatih presentasi 5–7 menit: masalah, solusi, demo, dan refleksi.</li>
+    </ul>
+    <div class="callout"><b>Siapkan sebelum sesi:</b> tautan base Sesi 13 yang dapat dibuka orang lain, serta dokumen rancangan Sesi 12. Ketentuan lengkap dan rubrik ada di halaman <a href="proyek-akhir.html">Proyek Akhir</a>.</div>
+  </section>
+
+  <section id="alur">
+    <div class="section-label"><span class="section-num">02</span><h2>Alur Sesi<span class="sub">Tiga kegiatan berurutan</span></h2></div>
+    <div class="memo">
+      <h3>Kegiatan Sesi 14</h3>
+      <ol class="steps">
+        <li><div><b>Uji silang berantai.</b><small>Setiap mahasiswa menguji base satu teman dan mengisi lembar temuan, minimal 3 temuan.</small></div></li>
+        <li><div><b>Perbaiki base berdasarkan temuan, lalu tulis panduan pakai 1 halaman.</b><small>Panduan ditujukan bagi pengguna awam.</small></div></li>
+        <li><div><b>Latihan presentasi 5–7 menit.</b><small>Urutannya: masalah, solusi, demo, refleksi.</small></div></li>
+      </ol>
+      <p><b>Luaran:</b> base final, panduan pakai, lembar temuan, dan bahan presentasi. Presentasi akhir dilaksanakan pada jadwal evaluasi setelah Sesi 14.</p>
+    </div>
+  </section>
+
+  <section id="uji">
+    <div class="section-label"><span class="section-num">03</span><h2>Uji Silang Berantai<span class="sub">Menguji base teman, mencatat temuan</span></h2></div>
+    <p>Mahasiswa 1 menguji base Mahasiswa 2, Mahasiswa 2 menguji base Mahasiswa 3, dan seterusnya sampai Mahasiswa 9 menguji base Mahasiswa 1. Urutan mengikuti nomor topik pada pembagian hasil undian.</p>
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Rantai penguji (berdasarkan nomor topik)</caption>
+      <thead><tr><th style="width:50px;">No</th><th>Penguji</th><th>Menguji base milik</th><th>Topik base yang diuji</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Valerie</td><td>Morin</td><td>Arsip Dokumen &amp; Retensi</td></tr>
+        <tr><td>2</td><td>Morin</td><td>Suster</td><td>Inventaris &amp; Permintaan ATK</td></tr>
+        <tr><td>3</td><td>Suster</td><td>Chelsea</td><td>Peminjaman Ruang Rapat</td></tr>
+        <tr><td>4</td><td>Chelsea</td><td>Raya</td><td>Kendaraan Dinas &amp; Pemeliharaan</td></tr>
+        <tr><td>5</td><td>Raya</td><td>Brigitte</td><td>Notulen Rapat &amp; Tindak Lanjut</td></tr>
+        <tr><td>6</td><td>Brigitte</td><td>Helena</td><td>Buku Tamu &amp; Janji Temu</td></tr>
+        <tr><td>7</td><td>Helena</td><td>Fanuel</td><td>Helpdesk &amp; Pengaduan Layanan</td></tr>
+        <tr><td>8</td><td>Fanuel</td><td>Anita</td><td>Perjalanan Dinas &amp; Biaya</td></tr>
+        <tr><td>9</td><td>Anita</td><td>Valerie</td><td>Kontrak Vendor &amp; Pembayaran</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="memo">
+      <h3>Cara menguji <span class="ref">saran</span></h3>
+      <ul class="plain">
+        <li>Posisikan diri sebagai pengguna baru yang belum pernah melihat base itu.</li>
+        <li>Coba alurnya: isi form, lihat view, perhatikan field Lookup, Rollup, dan Formula, buka dashboard.</li>
+        <li>Periksa apakah hasil rumus masuk akal dan data uji sudah cukup.</li>
+        <li>Tulis setiap temuan pada lembar temuan sambil menguji, jangan menunggu sampai selesai.</li>
+        <li>Hindari mengubah atau menghapus data milik pemilik base kecuali pemiliknya mengizinkan.</li>
+      </ul>
+    </div>
+
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Format lembar temuan (minimal 3 temuan)</caption>
+      <thead><tr><th style="width:40px;">No</th><th>Lokasi</th><th>Temuan</th><th>Jenis</th><th>Saran perbaikan</th><th>Tindak lanjut pemilik</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Table Peminjaman, field Status</td><td>Status tetap &quot;Aman&quot; meskipun tenggat sudah lewat.</td><td>Salah rumus</td><td>Periksa kondisi IF dan pembanding tanggal.</td><td>Diisi pemilik setelah memperbaiki</td></tr>
+        <tr><td>2</td><td>Form Catat Peminjaman</td><td>Field &quot;Ket.&quot; tidak jelas fungsinya.</td><td>Field membingungkan</td><td>Ganti nama menjadi &quot;Keterangan Peminjaman&quot;.</td><td>…</td></tr>
+        <tr><td>3</td><td>Table Buku</td><td>Beberapa buku tidak memiliki kategori.</td><td>Data kosong</td><td>Lengkapi data atau jadikan field wajib di form.</td><td>…</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--ink-soft);">Contoh di atas fiktif dan hanya menunjukkan bentuk pengisian. Jenis temuan lain yang mungkin: relasi atau Linked Record keliru, rollup tidak sesuai, view atau filter tidak bermakna, automation tidak berjalan, komponen dashboard kosong, atau pembatasan akses tidak sesuai peran.</p>
+    <div class="callout"><b>Tulis temuan yang bisa ditindaklanjuti.</b> Sebutkan lokasi dengan tepat (table, field, atau view), jelaskan apa yang terjadi, dan beri saran. Temuan seperti &quot;kurang bagus&quot; tidak membantu pemilik base.</div>
+  </section>
+
+  <section id="perbaikan">
+    <div class="section-label"><span class="section-num">04</span><h2>Perbaikan &amp; Panduan Pakai<span class="sub">Tindak lanjuti temuan, lalu tulis panduan 1 halaman</span></h2></div>
+
+    <div class="memo">
+      <h3>Memperbaiki base</h3>
+      <ol class="steps">
+        <li><div><b>Baca semua temuan</b> pada lembar temuan yang Anda terima.<small>Kelompokkan: yang harus diperbaiki sekarang, yang perlu didiskusikan, dan yang tidak perlu diubah.</small></div></li>
+        <li><div><b>Perbaiki</b> mulai dari kesalahan rumus dan data, baru perbaikan tampilan.<small>Setelah rumus berubah, periksa ulang field lain yang bergantung padanya.</small></div></li>
+        <li><div><b>Catat tindak lanjut</b> pada kolom terakhir lembar temuan.<small>Bila Anda memilih tidak mengubah sesuatu, tulis alasannya secara singkat.</small></div></li>
+      </ol>
+    </div>
+
+    <div class="memo">
+      <h3>Panduan pakai 1 halaman</h3>
+      <p>Panduan ini untuk pengguna awam, misalnya staf baru yang belum pernah memakai Airtable. Gunakan bahasa sederhana dan langkah pendek.</p>
+      <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th style="width:190px;">Bagian</th><th>Isi</th></tr></thead>
+        <tbody>
+          <tr><td>Tujuan sistem</td><td>Satu atau dua kalimat tentang masalah yang diselesaikan dan siapa penggunanya.</td></tr>
+          <tr><td>Peran dan akses</td><td>Apa yang boleh dilakukan Staf (Editor) dan Pimpinan (Read-only).</td></tr>
+          <tr><td>Cara input data</td><td>Langkah singkat mengisi form utama, dengan penjelasan isian yang sering keliru.</td></tr>
+          <tr><td>Cara membaca view dan dashboard</td><td>Fungsi tiap view dan komponen dashboard, serta cara mencari data tertentu.</td></tr>
+          <tr><td>Field otomatis</td><td>Field yang tidak perlu diisi karena dihitung otomatis (Lookup, Rollup, Formula), beserta artinya.</td></tr>
+          <tr><td>Automation</td><td>Kapan automation berjalan dan apa yang terjadi.</td></tr>
+          <tr><td>Bila ada masalah</td><td>Kepada siapa bertanya dan hal yang tidak boleh diubah.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="presentasi">
+    <div class="section-label"><span class="section-num">05</span><h2>Presentasi 5–7 Menit<span class="sub">Masalah, solusi, demo, refleksi</span></h2></div>
+    <div class="memo">
+      <h3>Susunan presentasi <span class="ref">saran waktu</span></h3>
+      <ol class="steps">
+        <li><div><b>Masalah</b> (sekitar 1 menit)<small>Cara kerja lama, kesulitannya, dan siapa yang terdampak.</small></div></li>
+        <li><div><b>Solusi</b> (sekitar 1,5 menit)<small>Struktur table dan relasi, serta fitur utama: Lookup, Rollup, Formula, automation, dan permission.</small></div></li>
+        <li><div><b>Demo</b> (sekitar 2–3 menit)<small>Jalankan satu alur nyata: isi form, lihat hasilnya pada view, dashboard, dan notifikasi automation.</small></div></li>
+        <li><div><b>Refleksi</b> (sekitar 1 menit)<small>Temuan uji silang yang diperbaiki, kesulitan yang dihadapi, dan rencana pengembangan.</small></div></li>
+      </ol>
+    </div>
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Persiapan demo</caption>
+      <thead><tr><th style="width:200px;">Yang perlu disiapkan</th><th>Alasan</th></tr></thead>
+      <tbody>
+        <tr><td>Satu alur demo yang sudah dilatih</td><td>Demo yang lancar menunjukkan Anda menguasai base. Hindari klik acak.</td></tr>
+        <tr><td>Data contoh untuk entri baru</td><td>Siapkan isian form agar tidak mengetik lama di depan penonton.</td></tr>
+        <tr><td>Tab dan jendela yang sudah terbuka</td><td>Form, view, dashboard, dan base utama siap, sehingga perpindahan cepat.</td></tr>
+        <tr><td>Jawaban atas &quot;mengapa&quot;</td><td>Pada tanya jawab, Anda diminta menjelaskan alasan rancangan, misalnya mengapa table dipisah atau mengapa memakai rollup tertentu.</td></tr>
+        <tr><td>Rencana cadangan</td><td>Bila internet bermasalah atau automation lambat, siapkan tangkapan layar atau penjelasan lisan.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout"><b>Presentasi akhir</b> dilaksanakan pada jadwal evaluasi setelah Sesi 14. Sesi ini adalah latihan, jadi manfaatkan masukan dari teman untuk merapikan alur.</div>
+  </section>
+
+  <section id="setoran">
+    <div class="section-label"><span class="section-num">06</span><h2>Setoran dan Penilaian<span class="sub">Empat luaran, dua aspek rubrik</span></h2></div>
+    <div class="table-scroll">
+    <table class="ledger">
+      <caption>Aspek rubrik yang berkaitan dengan sesi ini</caption>
+      <thead><tr><th>Aspek</th><th>Kriteria</th><th style="width:80px;">Poin</th></tr></thead>
+      <tbody>
+        <tr><td>Uji coba &amp; dokumentasi</td><td>Temuan uji silang ditindaklanjuti; panduan pakai jelas</td><td>15</td></tr>
+        <tr><td>Presentasi</td><td>Alur runtut, demo lancar, mampu menjelaskan alasan rancangan saat tanya jawab</td><td>20</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="task-order">
+      <h3>Checklist Sesi 14</h3>
+      <div class="progress-row"><span id="count">0 / 14</span><div class="progress-bar"><div class="progress-fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+      <h4>Sebagai penguji</h4>
+      <label class="checkitem"><input type="checkbox"><span>Base teman sudah dibuka dan diuji dari sudut pandang pengguna baru.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Lembar temuan berisi minimal 3 temuan dengan lokasi, jenis, dan saran.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Lembar temuan sudah diberikan kepada pemilik base.</span></label>
+
+      <h4>Sebagai pemilik base</h4>
+      <label class="checkitem"><input type="checkbox"><span>Lembar temuan dari penguji sudah dibaca dan dikelompokkan.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Temuan sudah diperbaiki, dan kolom tindak lanjut sudah diisi.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Rumus, rollup, dan lookup diperiksa ulang setelah perbaikan.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Syarat teknis minimal tetap terpenuhi setelah perbaikan.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Tautan base masih terbuka dan dosen tetap memiliki akses Editor.</span></label>
+
+      <h4>Panduan dan presentasi</h4>
+      <label class="checkitem"><input type="checkbox"><span>Panduan pakai 1 halaman memuat tujuan, peran, cara input, cara membaca dashboard, field otomatis, dan kontak bantuan.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Bahan presentasi mengikuti urutan masalah, solusi, demo, refleksi.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Demo sudah dilatih dan durasinya 5–7 menit.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Jawaban atas pertanyaan &quot;mengapa&quot; tentang rancangan sudah dipikirkan.</span></label>
+
+      <h4>Pengumpulan</h4>
+      <label class="checkitem"><input type="checkbox"><span>Base final, panduan pakai, lembar temuan, dan bahan presentasi sudah lengkap.</span></label>
+      <label class="checkitem"><input type="checkbox"><span>Nama file mengikuti format <code>NIM_Nama_Proyek_[Nama Topik]</code>.</span></label>
+
+      <div class="deadline">Presentasi akhir pada jadwal evaluasi setelah Sesi 14. Tautan base harus tetap terbuka sampai nilai keluar.</div>
+    </div>
+
+    <p style="font-size:.88rem;color:var(--ink-soft);">Pengurangan nilai: terlambat mengumpulkan luaran tiap sesi, akses base tidak bisa dibuka, syarat teknis minimal tidak terpenuhi, atau base terbukti disalin dari teman.</p>
+  </section>
+
+  <div class="pager">
+    <a href="airtable13.html">← Sesi 13 · Proyek — Implementasi</a>
+    <a href="index.html">Kembali ke Indeks →</a>
+  </div>
+
+  <footer>
+    <span>Sesi 14 · Proyek — Penyempurnaan &amp; Simulasi</span>
+    <span>Evaluasi akhir setelah Sesi 14</span>
+  </footer>
+
+</div>
+
+<script>
+  const links=Array.from(document.querySelectorAll('nav.tabs a[href^="#"]'));
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const setActive=()=>{let idx=0;const pos=window.scrollY+90;secs.forEach((s,i)=>{if(s&&s.offsetTop<=pos)idx=i;});links.forEach((a,i)=>a.classList.toggle('active',i===idx));};
+  document.addEventListener('scroll',setActive,{passive:true});setActive();
+  const boxes=Array.from(document.querySelectorAll('.checkitem input'));
+  const update=()=>{const n=boxes.filter(b=>b.checked).length,t=boxes.length,p=Math.round(n/t*100);
+    document.getElementById('count').textContent=n+' / '+t;
+    document.getElementById('pct').textContent=p+'%';
+    document.getElementById('fill').style.width=p+'%';};
+  boxes.forEach(cb=>cb.addEventListener('change',()=>{cb.closest('.checkitem').classList.toggle('done',cb.checked);update();}));
+  update();
+</script>
+</body>
+</html>
